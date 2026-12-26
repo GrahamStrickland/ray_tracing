@@ -47,3 +47,8 @@ $HOME
 
 # Image files
 *.ppm
+
+
+# Added by cargo
+
+/target
