@@ -12,8 +12,8 @@ where
 
     // Translate the [0,1] component values to the byte range [0,255].
     let rbyte = (255.999 * r) as u8;
-    let gbyte = (255.999 * g)as u8;
-    let bbyte = (255.999 * b)as u8;
+    let gbyte = (255.999 * g) as u8;
+    let bbyte = (255.999 * b) as u8;
 
     out.write_fmt(format_args!("{} {} {}\n", rbyte, gbyte, bbyte))
 }

@@ -1,3 +1,4 @@
+use crate::interval::Interval;
 use crate::ray::Ray;
 use crate::vec3::{Point3, Vec3, dot};
 
@@ -11,7 +12,7 @@ pub struct HitRecord {
 
 impl HitRecord {
     pub fn new() -> Self {
-        Self { 
+        Self {
             p: Point3::default(),
             normal: Vec3::default(),
             t: 0.0,
@@ -41,5 +42,5 @@ impl HitRecord {
 }
 
 pub trait Hittable {
-    fn hit(&self, r: Ray, ray_tmin: f64, ray_tmax: f64) -> Option<HitRecord>;
+    fn hit(&self, r: Ray, ray_t: Interval) -> Option<HitRecord>;
 }

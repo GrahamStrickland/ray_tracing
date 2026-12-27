@@ -1,6 +1,7 @@
 mod color;
 mod hittable;
 mod hittable_list;
+mod interval;
 mod ray;
 mod rtweekend;
 mod sphere;
@@ -11,13 +12,14 @@ use std::rc::Rc;
 use color::{Color, write_color};
 use hittable::Hittable;
 use hittable_list::HittableList;
+use interval::Interval;
 use ray::Ray;
 use rtweekend::INFINITY;
 use sphere::Sphere;
 use vec3::{Point3, Vec3, unit_vector};
 
 fn ray_color(r: Ray, world: Rc<dyn Hittable>) -> Color {
-    match world.hit(r, 0.0, INFINITY) {
+    match world.hit(r, Interval::new(0.0, INFINITY)) {
         Some(hr) => {
             return 0.5 * (hr.normal + Color::new(1.0, 1.0, 1.0));
         }
