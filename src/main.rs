@@ -1,6 +1,7 @@
+mod color;
 mod vec3;
 
-use vec3::Vec3;
+use color::{Color, write_color};
 
 fn main() {
     // Image
@@ -14,15 +15,18 @@ fn main() {
     for j in 0..image_height {
         eprint!("\rScanlines remaining: {} ", (image_height - j));
         for i in 0..image_width {
-            let r = f64::from(i) / f64::from(image_width - 1);
-            let g = f64::from(j) / f64::from(image_height - 1);
-            let b: f64 = 0.0;
-
-            let ir = (255.999 * r).round();
-            let ig = (255.999 * g).round();
-            let ib = (255.999 * b).round();
-
-            println!("{} {} {}", ir, ig, ib);
+            let pixel_color = Color::new(
+                f64::from(i) / f64::from(image_width - 1),
+                f64::from(j) / f64::from(image_height - 1),
+                0.0,
+            );
+            match write_color(&mut std::io::stdout(), &pixel_color) {
+                Ok(()) => continue,
+                Err(e) => {
+                    eprintln!("{}", e);
+                    return;
+                }
+            }
         }
     }
 
