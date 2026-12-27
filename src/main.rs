@@ -1,12 +1,29 @@
 mod color;
+mod hittable;
+mod hittable_list;
 mod ray;
+mod rtweekend;
+mod sphere;
 mod vec3;
 
+use std::rc::Rc;
+
 use color::{Color, write_color};
+use hittable::Hittable;
+use hittable_list::HittableList;
 use ray::Ray;
+use rtweekend::INFINITY;
+use sphere::Sphere;
 use vec3::{Point3, Vec3, unit_vector};
 
-fn ray_color(r: Ray) -> Color {
+fn ray_color(r: Ray, world: Rc<dyn Hittable>) -> Color {
+    match world.hit(r, 0.0, INFINITY) {
+        Some(hr) => {
+            return 0.5 * (hr.normal + Color::new(1.0, 1.0, 1.0));
+        }
+        None => (),
+    }
+
     let unit_direction = unit_vector(r.direction());
     let a = 0.5 * (unit_direction.y() + 1.0);
     (1.0 - a) * Color::new(1.0, 1.0, 1.0) + a * Color::new(0.5, 0.7, 1.0)
@@ -25,6 +42,13 @@ fn main() {
     } else {
         image_height
     };
+
+    // World
+    let mut world_list = HittableList::default();
+
+    world_list.add(Rc::new(Sphere::new(Point3::new(0.0, 0.0, -1.0), 0.5)));
+    world_list.add(Rc::new(Sphere::new(Point3::new(0.0, -100.5, -1.0), 100.0)));
+    let world = Rc::new(world_list);
 
     // Camera
 
@@ -58,7 +82,7 @@ fn main() {
             let ray_direction = pixel_center - camera_center;
             let r = Ray::new(camera_center, ray_direction);
 
-            let pixel_color = ray_color(r);
+            let pixel_color = ray_color(r, world.clone());
             match write_color(&mut std::io::stdout(), pixel_color) {
                 Ok(()) => continue,
                 Err(e) => {
